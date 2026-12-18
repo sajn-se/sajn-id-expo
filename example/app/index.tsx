@@ -1,12 +1,11 @@
+import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
+import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
+import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
 import { useSajnLogin } from "@sajn/id-expo";
+import { SajnLogin } from "@sajn/id-expo/ui";
+import { useFonts } from "expo-font";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { fakeBackend, setScenario, type Scenario } from "../lib/fake-backend";
@@ -16,139 +15,79 @@ const SCENARIOS: { id: Scenario; label: string }[] = [
   { id: "cancelled", label: "Avbryts i BankID" },
 ];
 
+// The font of sajn ID Inloggning's hosted page.
+const INTER = {
+  regular: "Inter_400Regular",
+  medium: "Inter_500Medium",
+  semibold: "Inter_600SemiBold",
+};
+
 export default function SignIn() {
-  const { state, start, retry, cancel, reopen } = useSajnLogin(fakeBackend);
+  const login = useSajnLogin(fakeBackend);
+  const [fontsLoaded] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+  });
   const [scenario, choose] = useState<Scenario>("completes");
 
   return (
     <SafeAreaView style={styles.screen}>
-      <View style={styles.content}>
-        <Text style={styles.title}>Logga in</Text>
+      <SajnLogin
+        login={login}
+        appName="Exempelappen"
+        theme={fontsLoaded ? { fonts: INTER } : undefined}
+      />
 
-        {state.phase === "idle" || state.phase === "starting" ? (
+      {/* Controls for the fake backend, not part of the login. */}
+      <View style={styles.dev}>
+        {login.state.phase === "completed" ? (
+          <DevLink label="Logga ut" onPress={login.cancel} />
+        ) : (
           <>
-            <Text style={styles.body}>
-              Logga in med BankID på den här enheten.
-            </Text>
-            <Button
-              title="Logga in med BankID"
-              loading={state.phase === "starting"}
-              onPress={start}
-            />
-            <View style={styles.scenarios}>
-              <Text style={styles.caption}>Testbackend</Text>
-              <View style={styles.row}>
-                {SCENARIOS.map(({ id, label }) => (
-                  <Pressable
-                    key={id}
-                    style={[styles.chip, scenario === id && styles.chipActive]}
-                    onPress={() => {
-                      choose(id);
-                      setScenario(id);
-                    }}
-                  >
-                    <Text
-                      style={[
-                        styles.chipText,
-                        scenario === id && styles.chipTextActive,
-                      ]}
-                    >
-                      {label}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
+            <Text style={styles.devText}>Testbackend</Text>
+            {SCENARIOS.map(({ id, label }) => (
+              <DevLink
+                key={id}
+                label={label}
+                isActive={scenario === id}
+                onPress={() => {
+                  choose(id);
+                  setScenario(id);
+                }}
+              />
+            ))}
           </>
-        ) : null}
-
-        {state.phase === "waiting" ? (
-          <>
-            <ActivityIndicator size="large" />
-            <Text style={styles.message}>{state.message}</Text>
-            <Button title="Öppna BankID" onPress={reopen} />
-            <TextButton title="Avbryt" onPress={cancel} />
-          </>
-        ) : null}
-
-        {state.phase === "failed" ? (
-          <>
-            <Text style={styles.message}>{state.message}</Text>
-            <Button title="Försök igen" onPress={retry} />
-            <TextButton title="Avbryt" onPress={cancel} />
-          </>
-        ) : null}
-
-        {state.phase === "completed" ? (
-          <>
-            <Text style={styles.message}>
-              Inloggad som {state.result.name}.
-            </Text>
-            <TextButton title="Logga ut" onPress={cancel} />
-          </>
-        ) : null}
+        )}
       </View>
     </SafeAreaView>
   );
 }
 
-const Button = ({
-  title,
-  loading,
+const DevLink = ({
+  label,
+  isActive = false,
   onPress,
 }: {
-  title: string;
-  loading?: boolean;
+  label: string;
+  isActive?: boolean;
   onPress: () => void;
 }) => (
-  <Pressable style={styles.button} disabled={loading} onPress={onPress}>
-    {loading ? (
-      <ActivityIndicator color="#fff" />
-    ) : (
-      <Text style={styles.buttonText}>{title}</Text>
-    )}
-  </Pressable>
-);
-
-const TextButton = ({
-  title,
-  onPress,
-}: {
-  title: string;
-  onPress: () => void;
-}) => (
-  <Pressable style={styles.textButton} onPress={onPress}>
-    <Text style={styles.textButtonText}>{title}</Text>
+  <Pressable accessibilityRole="button" hitSlop={12} onPress={onPress}>
+    <Text style={[styles.devText, isActive && styles.devActive]}>{label}</Text>
   </Pressable>
 );
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fff" },
-  content: { flex: 1, justifyContent: "center", padding: 24, gap: 16 },
-  title: { fontSize: 32, fontWeight: "700", color: "#111" },
-  body: { fontSize: 17, color: "#444" },
-  message: { fontSize: 17, lineHeight: 24, color: "#111", textAlign: "center" },
-  button: {
-    height: 52,
-    borderRadius: 12,
-    backgroundColor: "#193e4f",
-    alignItems: "center",
+  dev: {
+    flexDirection: "row",
     justifyContent: "center",
+    alignItems: "center",
+    columnGap: 20,
+    minHeight: 32,
+    paddingBottom: 8,
   },
-  buttonText: { color: "#fff", fontSize: 17, fontWeight: "600" },
-  textButton: { height: 44, alignItems: "center", justifyContent: "center" },
-  textButtonText: { color: "#193e4f", fontSize: 17, fontWeight: "600" },
-  scenarios: { marginTop: 24, gap: 8 },
-  caption: { fontSize: 13, color: "#777", textTransform: "uppercase" },
-  row: { flexDirection: "row", gap: 8 },
-  chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: "#ccc",
-  },
-  chipActive: { backgroundColor: "#193e4f", borderColor: "#193e4f" },
-  chipText: { fontSize: 15, color: "#333" },
-  chipTextActive: { color: "#fff" },
+  devText: { fontSize: 12, color: "#6b7688" },
+  devActive: { color: "#151c28", textDecorationLine: "underline" },
 });

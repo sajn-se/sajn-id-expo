@@ -23,10 +23,15 @@
       "types": "./dist/server.d.ts",
       "default": "./dist/server.js"
     },
+    "./ui": {
+      "types": "./dist/ui.d.ts",
+      "default": "./dist/ui.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
+    "assets",
     "!dist/**/*.test.*"
   ],
   "repository": {
@@ -65,9 +70,11 @@
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
+    "@types/react-test-renderer": "^19.3.1",
     "prettier": "^3.10.3",
     "react": "19.3.1",
     "react-native": "0.89.1",
+    "react-test-renderer": "19.3.1",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   },

@@ -7,10 +7,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@expo-google-fonts/inter": "^0.4.3",
     "@sajn/id-expo": "link:..",
     "@types/react": "~19.3.4",
     "expo": "~58.1.4",
     "expo-constants": "~58.0.16",
+    "expo-font": "~58.0.12",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.1.1",
     "expo-status-bar": "~58.0.6",

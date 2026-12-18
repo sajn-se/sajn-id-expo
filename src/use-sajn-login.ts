@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AppState, Linking } from "react-native";
 
+import type { SajnLoginLanguage } from "./messages.js";
 import {
   createSajnLoginController,
   type SajnLoginOptions,
@@ -20,6 +21,8 @@ const platform: SajnLoginPlatform = {
 
 export type SajnLogin<TResult> = {
   state: SajnLoginState<TResult>;
+  /** The language of the messages, from the options. */
+  language: SajnLoginLanguage;
   /** Starts a login. Call it from the button's press handler. */
   start: () => void;
   /** Starts a new attempt after a failure. */
@@ -53,6 +56,7 @@ export const useSajnLogin = <TResult>(
 
   return {
     state,
+    language: options.language ?? "sv",
     start: () => void controller.start(),
     retry: () => void controller.retry(),
     cancel: controller.cancel,

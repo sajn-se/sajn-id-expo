@@ -5,6 +5,7 @@ Log a person in with Swedish BankID from an Expo or React Native app, through [s
 The package has two parts:
 
 - `@sajn/id-expo`: the `useSajnLogin` hook for the app. It opens BankID, polls your backend, and shows BankID's recommended messages.
+- `@sajn/id-expo/ui`: `SajnLogin`, a ready-made login screen for the hook. It is optional.
 - `@sajn/id-expo/server`: typed calls to sajn's Session API and headless login for your backend. It has no React Native imports.
 
 The app never calls sajn. Your backend holds the sajn API key, talks to sajn, and gives the app its own session when the login completes. For the full pattern, see [Log in from a native app](https://www.sajn.se/docs/login/native-apps).
@@ -165,6 +166,45 @@ The hook handles the edge cases:
 - `retry` continues the same sajn session while attempts remain, and starts a new login otherwise.
 - When the screen unmounts, the hook stops polling and ends the BankID order.
 
+## Use the ready-made login screen
+
+`SajnLogin` draws the hook's states the way sajn ID Inloggning's hosted page does on a phone: a **Öppna BankID** button, BankID's messages while the person is in the BankID app, **Försök igen** after a failure, and a check when the login completes. It uses only React Native's own components, so it needs no extra dependencies.
+
+```tsx
+// app/sign-in.tsx
+import { useSajnLogin } from "@sajn/id-expo";
+import { SajnLogin } from "@sajn/id-expo/ui";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+export default function SignIn() {
+	const login = useSajnLogin({ start, poll, cancel });
+
+	return (
+		<SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
+			<SajnLogin login={login} appName="Exempelappen" />
+		</SafeAreaView>
+	);
+}
+```
+
+The component fills its parent. Put it in a safe area, and read `login.state` to move on when the phase is `completed`.
+
+| Prop | Meaning |
+| --- | --- |
+| `login` | What `useSajnLogin` returns. |
+| `appName` | Your app's name, shown above the login. Leave it out to show nothing. |
+| `theme` | Replaces the tokens you name: `accent` (the button), `background`, `text`, `mutedText`, `radius`, and `fonts`. |
+| `labels` | Replaces the texts you name. The defaults are Swedish or English, from the hook's `language`. |
+
+The text on the button is white or ink, whichever has more contrast on `accent`. The component uses the system font by default. To use your own font, load each weight with `expo-font` and pass the family names:
+
+```tsx
+<SajnLogin
+	login={login}
+	theme={{ accent: "#0b5cad", fonts: { regular: "Inter_400Regular", medium: "Inter_500Medium", semibold: "Inter_600SemiBold" } }}
+/>
+```
+
 ## Stay on the screen when BankID returns
 
 The BankID app opens your return URL to bring the person back. The login doesn't depend on that link, because the hook's poll learns the result. If your router treats the link as a route, the person lands on a screen that doesn't exist.
@@ -219,7 +259,7 @@ useSajnLogin({
 
 ## Try the example
 
-`example/` is an Expo Router app that runs the hook against a fake backend in the app's own process. It makes no network calls and never calls sajn. The fake backend walks through BankID's hint codes and completes after a few polls, or fails with `userCancel`.
+`example/` is an Expo Router app that runs the hook and `SajnLogin` against a fake backend in the app's own process. It makes no network calls and never calls sajn. The fake backend walks through BankID's hint codes and completes after a few polls, or fails with `userCancel`.
 
 ```bash
 cd example
