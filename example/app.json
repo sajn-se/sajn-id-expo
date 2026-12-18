@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "sajn ID example",
+    "slug": "sajn-id-expo-example",
+    "scheme": "sajnidexample",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "se.sajn.idexpo.example"
+    },
+    "plugins": ["expo-router", "expo-status-bar"]
+  }
+}
